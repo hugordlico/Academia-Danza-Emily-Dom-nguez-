@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academia de Danza Emily Domínguez</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background: linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.75)),
+              url('https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad') no-repeat center center fixed;
+  background-size: cover;
+  color:white;
+}
+
+header{
+  background:rgba(90,0,120,0.9);
+  padding:20px;
+  text-align:center;
+  font-size:24px;
+  font-weight:bold;
+}
+
+nav{
+  position:fixed;
+  bottom:0;
+  width:100%;
+  background:rgba(90,0,120,0.95);
+  display:flex;
+  justify-content:space-around;
+  padding:10px 0;
+}
+
+nav button{
+  background:none;
+  border:none;
+  color:white;
+  font-size:14px;
+}
+
+.section{
+  display:none;
+  padding:20px;
+  padding-bottom:100px;
+  min-height:100vh;
+}
+
+.active{
+  display:block;
+}
+
+input,button,select,textarea{
+  padding:10px;
+  margin:5px 0;
+  border-radius:8px;
+  border:none;
+  width:100%;
+}
+
+button{
+  background:#c0399f;
+  color:white;
+  cursor:pointer;
+}
+
+#map{
+  height:400px;
+  border-radius:10px;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>🌸 Academia de Danza Emily Domínguez</header>
+
+<div id="home" class="section active">
+  <h2>Bienvenidos</h2>
+  <p>Formamos bailarines con pasión, disciplina y arte.</p>
+
+  <h3>Nuestras Clases</h3>
+  <ul>
+    <li>Ballet Clásico</li>
+    <li>Danza Contemporánea</li>
+    <li>Hip Hop</li>
+    <li>Salsa y Bachata</li>
+    <li>Danza Infantil</li>
+  </ul>
+</div>
+
+<div id="inscripcion" class="section">
+  <h2>Inscripción de alumnos</h2>
+  <input type="text" id="alumnoNombre" placeholder="Nombre completo">
+  <input type="number" id="alumnoEdad" placeholder="Edad">
+  <select id="alumnoClase">
+    <option value="">Selecciona clase</option>
+    <option>Ballet Clásico</option>
+    <option>Danza Contemporánea</option>
+    <option>Hip Hop</option>
+    <option>Salsa y Bachata</option>
+    <option>Danza Infantil</option>
+  </select>
+  <button onclick="inscribirAlumno()">Inscribirme</button>
+</div>
+
+<div id="ubicacion" class="section">
+  <h2>Nuestra Ubicación</h2>
+  <div id="map"></div>
+</div>
+
+<div id="contacto" class="section">
+  <h2>Contacto</h2>
+  <input type="text" id="contactoNombre" placeholder="Tu nombre">
+  <input type="email" id="contactoEmail" placeholder="Tu email">
+  <textarea id="contactoMensaje" placeholder="Tu mensaje"></textarea>
+  <button onclick="enviarMensaje()">Enviar</button>
+</div>
+
+<nav>
+  <button onclick="showSection('home')">🏠 Inicio</button>
+  <button onclick="showSection('inscripcion')">📝 Inscripción</button>
+  <button onclick="showSection('ubicacion')">📍 Ubicación</button>
+  <button onclick="showSection('contacto')">📩 Contacto</button>
+</nav>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { 
+  getFirestore, 
+  collection, 
+  addDoc 
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "TU_API_KEY_AQUI",
+  authDomain: "sportgame-64bf1.firebaseapp.com",
+  projectId: "sportgame-64bf1",
+  storageBucket: "sportgame-64bf1.firebasestorage.app",
+  messagingSenderId: "644038182748",
+  appId: "1:644038182748:web:f8eae86bb743c868436399"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.inscribirAlumno = async function(){
+  await addDoc(collection(db,"alumnos"),{
+    nombre: alumnoNombre.value,
+    edad: alumnoEdad.value,
+    clase: alumnoClase.value,
+    fecha: new Date()
+  });
+  alert("Inscripción enviada 💃");
+}
+
+window.enviarMensaje = async function(){
+  await addDoc(collection(db,"mensajesContacto"),{
+    nombre: contactoNombre.value,
+    email: contactoEmail.value,
+    mensaje: contactoMensaje.value,
+    fecha: new Date()
+  });
+  alert("Mensaje enviado ✨");
+}
+
+let map;
+
+window.showSection = function(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+
+  if(id === "ubicacion" && !map){
+    map = L.map('map').setView([40.4168, -3.7038], 13); // Cambia por tu ciudad
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+      attribution:'© OpenStreetMap'
+    }).addTo(map);
+
+    L.marker([40.4168, -3.7038]).addTo(map)
+      .bindPopup("Academia de Danza Emily Domínguez 💃")
+      .openPopup();
+  }
+}
+
+</script>
+
+</body>
+</html>
